@@ -1,5 +1,3 @@
-import React from 'react';
-
 const options = [['all', 'All'], ['completed', 'Completed'], ['pending', 'Pending']];
 
 export default function TaskFilter({ value, onChange }) {

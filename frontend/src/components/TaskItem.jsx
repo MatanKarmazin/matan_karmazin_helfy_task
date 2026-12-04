@@ -1,5 +1,3 @@
-import React from 'react';
-
 export default function TaskItem({ task, onEdit, onDelete, onToggle, busy }) {
   return (
     <article className={`task-item ${task.completed ? 'is-completed' : ''}`}>
