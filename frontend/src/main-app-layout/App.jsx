@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import TaskList from '../components/TaskList.jsx';
 import TaskForm from '../components/TaskForm.jsx';
 import TaskFilter from '../components/TaskFilter.jsx';
@@ -16,10 +16,10 @@ export default function App() {
 
   useEffect(() => {
     const controller = new AbortController();
-    setLoading(true);
-    setError('');
+
     tasksApi.list(controller.signal).then(data => {
       if (controller.signal.aborted) return;
+
       setTasks(data);
       setLoaded(true);
     }).catch(err => {
@@ -27,12 +27,20 @@ export default function App() {
     }).finally(() => {
       if (!controller.signal.aborted) setLoading(false);
     });
+
     return () => controller.abort();
   }, [loadAttempt]);
+
+  function retryLoading() {
+    setLoading(true);
+    setError('');
+    setLoadAttempt(previous => previous + 1);
+  }
 
   async function perform(operation) {
     setBusy(true);
     setError('');
+
     try {
       await operation();
       return true;
@@ -48,10 +56,15 @@ export default function App() {
     return perform(async () => {
       if (editing) {
         const updated = await tasksApi.update(editing.id, input);
-        setTasks(previous => previous.map(task => task.id === updated.id ? updated : task));
+
+        setTasks(previous =>
+          previous.map(task => task.id === updated.id ? updated : task)
+        );
+
         setEditing(null);
       } else {
         const created = await tasksApi.create(input);
+
         setTasks(previous => [...previous, created]);
         setFilter('all');
       }
@@ -61,20 +74,32 @@ export default function App() {
   function toggleTask(task) {
     return perform(async () => {
       const updated = await tasksApi.toggle(task.id);
-      setTasks(previous => previous.map(item => item.id === updated.id ? updated : item));
+
+      setTasks(previous =>
+        previous.map(item => item.id === updated.id ? updated : item)
+      );
     });
   }
 
   function deleteTask(task) {
     if (!window.confirm(`Delete “${task.title}”?`)) return;
+
     return perform(async () => {
       await tasksApi.remove(task.id);
-      setTasks(previous => previous.filter(item => item.id !== task.id));
+
+      setTasks(previous =>
+        previous.filter(item => item.id !== task.id)
+      );
+
       if (editing?.id === task.id) setEditing(null);
     });
   }
 
-  const visible = tasks.filter(task => filter === 'all' || (filter === 'completed' ? task.completed : !task.completed));
+  const visible = tasks.filter(task =>
+    filter === 'all' ||
+    (filter === 'completed' ? task.completed : !task.completed)
+  );
+
   const completed = tasks.filter(task => task.completed).length;
 
   return (
@@ -84,26 +109,74 @@ export default function App() {
         <h1>Task Manager</h1>
         <p className="muted">A little progress every day.</p>
       </header>
+
       <section className="stats" aria-label="Task summary">
-        {[['Total tasks', tasks.length], ['Completed', completed], ['Pending', tasks.length - completed]].map(([label, number]) => (
-          <div className="panel stat" key={label}><span className="muted">{label}</span><strong>{number}</strong></div>
+        {[
+          ['Total tasks', tasks.length],
+          ['Completed', completed],
+          ['Pending', tasks.length - completed]
+        ].map(([label, number]) => (
+          <div className="panel stat" key={label}>
+            <span className="muted">{label}</span>
+            <strong>{number}</strong>
+          </div>
         ))}
       </section>
-      {error && <div className="error" role="alert">{error}
-        {!loaded ? <button onClick={() => setLoadAttempt(n => n + 1)} disabled={loading}>Retry</button>
-          : <button onClick={() => setError('')}>Dismiss</button>}
-      </div>}
+
+      {error && (
+        <div className="error" role="alert">
+          {error}
+
+          {!loaded ? (
+            <button onClick={retryLoading} disabled={loading}>
+              Retry
+            </button>
+          ) : (
+            <button onClick={() => setError('')}>
+              Dismiss
+            </button>
+          )}
+        </div>
+      )}
+
       <div className="workspace">
-        <TaskForm key={editing?.id ?? 'new'} task={editing} onSave={saveTask}
-          onCancel={() => setEditing(null)} busy={busy || loading || !loaded} />
+        <TaskForm
+          key={editing?.id ?? 'new'}
+          task={editing}
+          onSave={saveTask}
+          onCancel={() => setEditing(null)}
+          busy={busy || loading || !loaded}
+        />
+
         <div className="task-area">
-          <TaskFilter value={filter} onChange={setFilter} />
-          {loading ? <div className="panel empty" role="status">Loading tasks…</div>
-            : !loaded ? <div className="panel empty">Unable to load tasks. Retry above.</div>
-            : <TaskList tasks={visible} busy={busy} onEdit={setEditing} onToggle={toggleTask} onDelete={deleteTask} />}
+          <TaskFilter
+            value={filter}
+            onChange={setFilter}
+          />
+
+          {loading ? (
+            <div className="panel empty" role="status">
+              Loading tasks…
+            </div>
+          ) : !loaded ? (
+            <div className="panel empty">
+              Unable to load tasks. Retry above.
+            </div>
+          ) : (
+            <TaskList
+              tasks={visible}
+              busy={busy}
+              onEdit={setEditing}
+              onToggle={toggleTask}
+              onDelete={deleteTask}
+            />
+          )}
         </div>
       </div>
-      <footer>Tasks are stored in memory and reset when the server restarts.</footer>
+
+      <footer>
+        Tasks are stored in memory and reset when the server restarts.
+      </footer>
     </main>
   );
 }

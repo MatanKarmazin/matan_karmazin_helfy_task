@@ -53,3 +53,13 @@ Runs at http://localhost:3000.
 - Input validation and error handling are managed through Express middleware.
 - The carousel uses React and CSS transitions without external carousel libraries, rendering only the previous, current and next cards for multiple tasks.
 - HTTP requests are handled using the native Fetch API.
+
+## Development Time
+
+| Phase | Time Spent |
+| --- | --- |
+| Backend | ... minutes |
+| Frontend | ... minutes |
+| Styling | ... minutes |
+| Testing and debugging | ... minutes |
+| Total | ... minutes |
