@@ -58,8 +58,8 @@ Runs at http://localhost:3000.
 
 | Phase | Time Spent |
 | --- | --- |
-| Backend | ... minutes |
-| Frontend | ... minutes |
-| Styling | ... minutes |
-| Testing and debugging | ... minutes |
-| Total | ... minutes |
+| Backend | 75 minutes |
+| Frontend | 75 minutes |
+| Styling | 30 minutes |
+| Testing and debugging | 30 minutes |
+| Total | 210 minutes |
